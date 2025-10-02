@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pirámide TOTY Campo - Jerárquica</title>
+  <style>
+    /* === Base (tu estilo) === */
+    body {
+      margin: 0;
+      font-family: 'Arial', sans-serif;
+      color: #FFD700;
+      overflow-y: auto;
+      height: 100vh;
+      background: repeating-linear-gradient(
+        90deg,
+        #0b6623 0px,
+        #0b6623 80px,
+        #228B22 80px,
+        #228B22 160px
+      );
+      position: relative;
+    }
+
+    /* Líneas blancas del campo */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.06) 0 50px, transparent 55px),
+                  repeating-linear-gradient(0deg, transparent, transparent 99px, rgba(255,255,255,0.06) 100px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .piramide {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 20px 120px; /* espacio inferior para scroll */
+      gap: 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .nivel {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 36px;
+      position: relative;
+      width: 100%;
+    }
+
+    /* CARTA TOTY (tu diseño adaptado tamaño algo más compacto para jerarquía) */
+    .card {
+      width: 200px;
+      height: 300px;
+      background: linear-gradient(180deg, #0a1a4f 0%, #00113d 100%);
+      border: 4px solid #d4af37;
+      border-radius: 30px;
+      clip-path: polygon(
+        50% 0%, 85% 5%, 100% 15%, 100% 90%,
+        85% 100%, 15% 100%, 0% 90%, 0% 15%, 15% 5%
+      );
+      box-shadow: 0 0 25px rgba(0,0,0,0.7), inset 0 0 20px rgba(255,255,255,0.06);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: conic-gradient(from 0deg, rgba(0,162,255,0.07), transparent 30%, rgba(0,162,255,0.07) 60%, transparent 100%);
+      animation: rotate 8s linear infinite;
+    }
+    @keyframes rotate { 100% { transform: rotate(360deg); } }
+
+    .rating { font-size: 1.6rem; font-weight: bold; position: absolute; top: 12px; left: 12px; text-shadow: 0 0 8px #000; }
+    .player-img { width: 100px; height: 100px; border-radius: 50%; border: 3px solid #FFD700; margin: 58px auto 10px; background: url("https://i.imgur.com/Z4K6Z0s.png") center/cover no-repeat; box-shadow: 0 0 15px rgba(255,215,0,0.5); }
+    .name { font-size: 1rem; font-weight: bold; margin: 8px 0; text-transform: uppercase; text-shadow: 0 0 8px #000; }
+
+    /* SVG líneas (por encima del fondo, debajo de las cartas visualmente) */
+    #svgLines {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 1;
+    }
+
+    .link {
+      stroke-width: 3;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 8px rgba(0,255,255,0.25));
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      stroke: url(#grad);
+    }
+
+    /* Cuando se revela, hacemos la animación "trazo" bajando dashoffset a 0 */
+    .draw-visible {
+      opacity: 1;
+      transition: stroke-dashoffset 900ms ease, opacity 0.6s ease;
+    }
+
+    @media (max-width: 768px) {
+      .card { width: 150px; height: 220px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="piramide" id="piramide">
+    <!-- Nivel 1 -->
+    <div class="nivel" id="nivel1">
+      <div class="card"><div class="rating">99</div><div class="player-img"></div><div class="name">ICONO</div></div>
+    </div>
+
+    <!-- Nivel 2 -->
+    <div class="nivel" id="nivel2">
+      <div class="card"><div class="rating">86</div><div class="player-img"></div><div class="name">Coach 1</div></div>
+      <div class="card"><div class="rating">85</div><div class="player-img"></div><div class="name">Coach 2</div></div>
+    </div>
+
+    <!-- Niveles generados dinámicamente -->
+    <!-- Aquí se insertarán los niveles de expansión (children) hasta llegar a 32 jugadores -->
+  </div>
+
+  <!-- SVG para las conexiones -->
+  <svg id="svgLines" preserveAspectRatio="xMinYMin slice">
+    <defs>
+      <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0ff"/>
+        <stop offset="50%" stop-color="#ff0"/>
+        <stop offset="100%" stop-color="#f0f"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <script>
+    (function(){
+      const piramide = document.getElementById('piramide');
+      const svg = document.getElementById('svgLines');
+      // Configuración: patrón de ramificación
+      const desiredBottom = 32;   // quiere 32 jugadores en la base
+      const firstLevels = [1, 2]; // Nivel1 (1), Nivel2 (2)
+      // A partir de nivel2, cada nodo genera 3 hijos (según tu especificación)
+      const BRANCH = 3;
+
+      // Construir arreglo de conteos por nivel hasta que la base >= desiredBottom
+      let levels = [...firstLevels];
+      while (levels[levels.length - 1] < desiredBottom) {
+        const next = levels[levels.length - 1] * BRANCH;
+        levels.push(next);
+        // para evitar bucle infinito (muy improb.), limitamos a 8 niveles
+        if (levels.length > 8) break;
+      }
+
+      // Si último nivel supera desiredBottom, lo recortamos (renderizado)
+      const renderCounts = levels.slice();
+      if (renderCounts[renderCounts.length - 1] > desiredBottom) {
+        renderCounts[renderCounts.length - 1] = desiredBottom;
+      }
+
+      // Función para crear un nivel (row) con n tarjetas
+      function crearNivel(n, nivelIndex, labelBase = 'Jugador') {
+        const row = document.createElement('div');
+        row.className = 'nivel';
+        row.id = 'nivel_' + nivelIndex;
+        for (let i = 0; i < n; i++) {
+          const card = document.createElement('div');
+          card.className = 'card';
+          const rating = 80 + ((nivelIndex + i) % 20);
+          card.innerHTML = `<div class="rating">${rating}</div>
+                            <div class="player-img"></div>
+                            <div class="name">${labelBase} ${nivelIndex}-${i+1}</div>`;
+          row.appendChild(card);
+        }
+        piramide.appendChild(row);
+        return row;
+      }
+
+      // Crear niveles en DOM (ya existen nivel1 y nivel2 en HTML; empezamos desde index 2)
+      // Primero removemos cualquier nivel dinámico previo (por si se ejecuta otra vez)
+      const existingDynamic = Array.from(document.querySelectorAll('.nivel')).slice(2);
+      existingDynamic.forEach(n => n.remove());
+
+      // levels: ejemplo [1,2,6,18,54] renderCounts e.g. [1,2,6,18,32]
+      // Ya existen primeros 2 niveles en HTML, así que empezamos desde i=2
+      for (let i = 2; i < renderCounts.length; i++) {
+        crearNivel(renderCounts[i], i, 'Jugador');
+      }
+
+      // --- Conexión jerárquica entre niveles ---
+      // Distribuye índices de children equitativamente entre parents
+      function distributeChildren(childCount, parentCount) {
+        const perParent = Math.floor(childCount / parentCount);
+        let rem = childCount % parentCount;
+        const groups = [];
+        let idx = 0;
+        for (let p = 0; p < parentCount; p++) {
+          const count = perParent + (p < rem ? 1 : 0);
+          const list = [];
+          for (let k = 0; k < count; k++) { list.push(idx++); }
+          groups.push(list);
+        }
+        return groups;
+      }
+
+      // Crear y posicionar líneas
+      let linesInfo = []; // {line, childEl}
+      function conectarTodo() {
+        // Limpiar SVG
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        // volver a añadir defs (gradiente)
+        const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+        defs.innerHTML = `<linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                           <stop offset="0%" stop-color="#0ff"/>
+                           <stop offset="50%" stop-color="#ff0"/>
+                           <stop offset="100%" stop-color="#f0f"/>
+                         </linearGradient>`;
+        svg.appendChild(defs);
+
+        linesInfo = [];
+
+        // Por cada par de niveles (padres -> hijos)
+        const nivelRows = Array.from(document.querySelectorAll('.piramide .nivel'));
+        for (let lvl = 0; lvl < nivelRows.length - 1; lvl++) {
+          const parents = Array.from(nivelRows[lvl].querySelectorAll('.card'));
+          const children = Array.from(nivelRows[lvl + 1].querySelectorAll('.card'));
+          if (!parents.length || !children.length) continue;
+
+          // Distribuir children entre parents de forma secuencial/equitativa
+          const groups = distributeChildren(children.length, parents.length);
+
+          // Para cada parent, conectar con sus children asignados
+          parents.forEach((parentEl, pIdx) => {
+            const assignedIndices = groups[pIdx] || [];
+            assignedIndices.forEach(childRelativeIdx => {
+              const childEl = children[childRelativeIdx];
+              if (!childEl) return;
+              // crear <line>
+              const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+              line.classList.add('link');
+              // posición inicial (rellenadas justo después con getBoundingClientRect)
+              svg.appendChild(line);
+              linesInfo.push({line, parentEl, childEl});
+            });
+          });
+        }
+
+        // ahora establecemos coordenadas y propiedades de trazo
+        updateLinePositions();
+      }
+
+      function updateLinePositions() {
+        // calcular posiciones absolutas teniendo en cuenta scroll actual
+        linesInfo.forEach(info => {
+          const { line, parentEl, childEl } = info;
+          const pRect = parentEl.getBoundingClientRect();
+          const cRect = childEl.getBoundingClientRect();
+          const x1 = pRect.left + pRect.width / 2 + window.pageXOffset;
+          const y1 = pRect.bottom + window.pageYOffset;
+          const x2 = cRect.left + cRect.width / 2 + window.pageXOffset;
+          const y2 = cRect.top + window.pageYOffset;
+
+          line.setAttribute('x1', x1);
+          line.setAttribute('y1', y1);
+          line.setAttribute('x2', x2);
+          line.setAttribute('y2', y2);
+
+          // stroke dash setup (para "dibujado")
+          try {
+            const len = line.getTotalLength();
+            line.style.strokeDasharray = len;
+            line.style.strokeDashoffset = len;
+            line.style.transition = 'stroke-dashoffset 900ms ease, opacity 0.6s ease';
+            // asegurar el gradiente asignado
+            line.setAttribute('stroke', 'url(#grad)');
+          } catch (e) {
+            // fallback si falla
+          }
+        });
+      }
+
+      // Mostrar líneas según scroll (aparecen cuando su child está dentro del viewport)
+      function revealOnScroll() {
+        linesInfo.forEach(info => {
+          const { line, childEl } = info;
+          const cRect = childEl.getBoundingClientRect();
+          // si la parte superior del hijo está dentro del 92% del viewport, revelar la línea
+          if (cRect.top < window.innerHeight * 0.92) {
+            // animar stroke-dashoffset a 0
+            line.classList.add('draw-visible');
+            line.style.strokeDashoffset = 0;
+          } else {
+            // opcional: ocultar cuando no visible
+            // line.classList.remove('draw-visible');
+            // const len = line.getTotalLength(); line.style.strokeDashoffset = len;
+          }
+        });
+      }
+
+      // Auto-scroll: baja y sube 2 veces (activar la aparición)
+      let ciclos = 0;
+      function autoScroll() {
+        if (ciclos >= 2) return;
+        ciclos++;
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        setTimeout(() => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          setTimeout(autoScroll, 1800);
+        }, 2200);
+      }
+
+      // Inicialización
+      function init() {
+        conectarTodo();
+        revealOnScroll();
+      }
+
+      // Listeners
+      window.addEventListener('load', () => {
+        init();
+        // un pequeño delay antes del auto scroll para que calcule posiciones
+        setTimeout(autoScroll, 800);
+      });
+      window.addEventListener('resize', () => {
+        updateLinePositions();
+        revealOnScroll();
+      });
+      window.addEventListener('scroll', () => {
+        // recalculamos posiciones verticales relativas si hay reflow por scroll
+        updateLinePositions();
+        revealOnScroll();
+      });
+
+      // si quieres regenerar/forzar recálculo manualmente desde consola: conectarTodo();
+    })();
+  </script>
+</body>
+</html>

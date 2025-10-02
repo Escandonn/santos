@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Santos FC - Plantilla</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    ⚽ Santos FC - Plantilla
+  </header>
+  <div class="subtitle" id="subtitle"></div>
+  <div class="marketing-banner">
+    <button onclick="window.open('https://www.santosfc.com.mx/inversionistas', '_blank')" class="marketing-btn">
+      Sé nuestro inversionista y apoya al equipo &rarr;
+    </button>
+  </div>
+  <div style="position:relative;">
+    <button id="btnLeft" class="nav-btn">&#8592;</button>
+    <section class="stories-container" id="storiesContainer" style="scroll-behavior:smooth;">
+      <!-- Los jugadores se generan por JS -->
+    </section>
+    <button id="btnRight" class="nav-btn">&#8594;</button>
+  </div>
+  <div class="marketing-banner-bottom">
+    <button onclick="window.open('https://www.santosfc.com.mx/inversionistas', '_blank')" class="marketing-btn-bottom">
+      Sé nuestro inversionista y apoya al equipo &rarr;
+    </button>
+    <div class="payment-buttons">
+      <button class="payment-btn paypal" onclick="window.open('https://www.paypal.com/', '_blank')">
+        <img src="https://www.paypalobjects.com/webstatic/icon/pp258.png" alt="PayPal" style="height:22px;vertical-align:middle;margin-right:8px;">
+        PayPal
+      </button>
+      <button class="payment-btn card" onclick="window.open('https://www.visa.com/', '_blank')">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/4/41/Visa_Logo.png" alt="Visa" style="height:22px;vertical-align:middle;margin-right:8px;">
+        Tarjeta Visa
+      </button>
+      <button class="payment-btn card" onclick="window.open('https://www.mastercard.com/', '_blank')">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard" style="height:22px;vertical-align:middle;margin-right:8px;">
+        Tarjeta Mastercard
+      </button>
+      <button class="payment-btn oxxo" onclick="window.open('https://www.oxxo.com/servicios/oxxo-pay', '_blank')">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/3/3e/OXXO_logo.svg" alt="OXXO" style="height:22px;vertical-align:middle;margin-right:8px;">
+        OXXO Pay
+      </button>
+      <button class="payment-btn mercado" onclick="window.open('https://www.mercadopago.com.mx/', '_blank')">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/2/2e/Mercado_Pago_logo.svg" alt="Mercado Pago" style="height:22px;vertical-align:middle;margin-right:8px;">
+        Mercado Pago
+      </button>
+      <button class="payment-btn bank" onclick="window.open('https://www.santosfc.com.mx/transferencia', '_blank')">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/6/6c/Bank_font_awesome.svg" alt="Transferencia" style="height:22px;vertical-align:middle;margin-right:8px;">
+        Transferencia Bancaria
+      </button>
+    </div>
+  </div>
+  <div id="playerModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+      <img id="playerImg" src="" alt="Jugador">
+      <h2 id="playerName"></h2>
+      <p id="playerPos"></p>
+    </div>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>

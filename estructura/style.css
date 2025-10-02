@@ -1,0 +1,112 @@
+html, body {
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f7f7f7;
+    min-width: 100vw;
+    min-height: 100vh;
+}
+
+* {
+    box-sizing: inherit;
+    max-width: 100vw;
+}
+
+.santos-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 20vh;
+    width: 100vw;
+    background: #fff;
+    box-sizing: border-box;
+    padding: 0 2vw;
+    border-bottom: 8px solid #000;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Líneas negras tipo cebras horizontales decorativas */
+.santos-header::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 0;
+    background: repeating-linear-gradient(
+        to right,
+        #000 0px, #000 8px,
+        transparent 8px, transparent 24px
+    );
+    opacity: 1;
+}
+
+/* Asegura que logo y título estén por encima de las líneas */
+.santos-logo,
+.santos-title {
+    position: relative;
+    z-index: 1;
+}
+
+.santos-logo {
+    height: 70%;
+    max-height: 120px;
+    width: auto;
+    margin-right: 2vw;
+    background: #fff;
+    border-radius: 10px;
+    border: 2px solid #008542; /* verde Santos */
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.santos-title {
+    font-size: 3vw;
+    font-weight: bold;
+    color: #ffe066; /* amarillo brillante */
+    margin: 0;
+    text-shadow:
+        0 0 12px #fff700,
+        0 0 24px #ffe066,
+        2px 2px 0 #000,
+        0 0 8px #fff;
+    letter-spacing: 2px;
+    transition: text-shadow 0.6s, color 0.6s;
+}
+
+.proporcionalidad-demo {
+    width: 100vw;
+    height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    border-top: 8px solid #000;
+    background: url('billete.png') center center;
+}
+
+@media (max-width: 800px) {
+    .santos-header {
+        flex-direction: column;
+        height: auto;
+        padding: 2vw 0;
+    }
+    .santos-logo {
+        margin: 0 0 1vw 0;
+        max-height: 80px;
+    }
+
+
+    .santos-title {
+    font-size: 3rem; /* todavía más grande */
+    }
+    
+}

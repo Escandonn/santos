@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Santos FC - Colección de Jugadores</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #0a0a0a, #1e1e1e);
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .carousel-container {
+      position: relative;
+      width: 100%;
+      max-width: 1300px;
+      overflow: hidden;
+      padding: 20px 0;
+    }
+
+    .carousel-track {
+      display: flex;
+      transition: transform 0.6s ease-in-out;
+    }
+
+    .card {
+      flex: 0 0 33.333%;
+      padding: 15px;
+      box-sizing: border-box;
+    }
+
+    .card-inner {
+      background: #222;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card-inner:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 25px rgba(0,0,0,0.7);
+    }
+
+    .card img {
+      width: 100%;
+      height: 350px; /* más altas */
+      object-fit: cover;
+      display: block;
+    }
+
+    .card p {
+      margin: 12px 0;
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: #FFD700; /* dorado Santos */
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Responsivo */
+    @media (max-width: 900px) {
+      .card { flex: 0 0 50%; }
+      .card img { height: 280px; }
+    }
+
+    @media (max-width: 600px) {
+      .card { flex: 0 0 100%; }
+      .card img { height: 250px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="carousel-container">
+    <div class="carousel-track" id="carouselTrack">
+      <!-- Ejemplo de jugadores -->
+      <div class="card"><div class="card-inner"><img src="image.png" alt="Jugador 1"><p>Jugador 1</p></div></div>
+      <div class="card"><div class="card-inner"><img src="image.png" alt="Jugador 2"><p>Jugador 2</p></div></div>
+      <div class="card"><div class="card-inner"><img src="image.png" alt="Jugador 3"><p>Jugador 3</p></div></div>
+      <div class="card"><div class="card-inner"><img src="image.png" alt="Jugador 4"><p>Jugador 4</p></div></div>
+      <div class="card"><div class="card-inner"><img src="image.png" alt="Jugador 5"><p>Jugador 5</p></div></div>
+      <div class="card"><div class="card-inner"><img src="image.png" alt="Jugador 6"><p>Jugador 6</p></div></div>
+      <!-- ...hasta jugador32 -->
+    </div>
+  </div>
+
+  <script>
+    const track = document.getElementById("carouselTrack");
+    const cards = document.querySelectorAll(".card");
+    const totalCards = cards.length;
+    let index = 0;
+
+    // Clonamos los primeros para loop infinito
+    for (let i = 0; i < 3; i++) {
+      const clone = cards[i].cloneNode(true);
+      track.appendChild(clone);
+    }
+
+    function moveCarousel() {
+      index++;
+      const cardWidth = cards[0].offsetWidth;
+      track.style.transition = "transform 0.6s ease-in-out";
+      track.style.transform = `translateX(${-index * cardWidth}px)`;
+
+      if (index >= totalCards) {
+        setTimeout(() => {
+          track.style.transition = "none";
+          track.style.transform = "translateX(0px)";
+          index = 0;
+        }, 600);
+      }
+    }
+
+    setInterval(moveCarousel, 2500); // cada 2.5s cambia
+  </script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+:root {
+  --blanco: #FFFFFF;
+  --negro: #000000;
+  --gris: #F5F5F5;
+  --dorado: #C9A646;
+}
+body {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  background-color: var(--gris);
+  color: var(--negro);
+}
+header {
+  background: var(--negro);
+  color: var(--blanco);
+  padding: 1rem;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: bold;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.subtitle {
+  text-align: center;
+  font-family: 'Bebas Neue', cursive, sans-serif;
+  font-size: 2rem;
+  color: var(--dorado);
+  margin-bottom: 10px;
+  letter-spacing: 2px;
+  background: var(--negro);
+  padding: 0.5rem;
+}
+.marketing-banner {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.marketing-btn {
+  width: 100%;
+  max-width: 600px;
+  background: var(--dorado);
+  color: var(--negro);
+  font-family: 'Bebas Neue', cursive, sans-serif;
+  font-size: 1.3rem;
+  border: none;
+  border-radius: 8px;
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  letter-spacing: 1px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  transition: background 0.2s;
+}
+.marketing-btn:hover {
+  background: #e6c76a;
+}
+.stories-container {
+  display: flex;
+  overflow-x: auto;
+  gap: 15px;
+  padding: 10px 0 10px 10px;
+  background: var(--blanco);
+  border-bottom: 3px solid var(--dorado);
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.stories-container::-webkit-scrollbar {
+  display: none;
+}
+.story {
+  flex: 0 0 auto;
+  width: 80px;
+  height: 120px;
+  border-radius: 16px;
+  overflow: visible;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: none;
+  scroll-snap-align: start;
+}
+.story:hover {
+  transform: scale(1.1);
+}
+.story-img-wrapper {
+  width: 80px;
+  height: 80px;
+  overflow: hidden;
+  position: relative;
+  border-radius: 50%;
+  border: 3px solid var(--dorado);
+  background: var(--gris);
+  margin-bottom: 5px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.story img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  transition: left 0.5s;
+}
+.story p {
+  text-align: center;
+  font-size: 0.85rem;
+  margin: 0;
+  margin-top: 7px;
+  color: var(--negro);
+  font-weight: 600;
+  width: 80px;
+  word-break: break-word;
+  font-family: 'Poppins', sans-serif;
+}
+.nav-btn {
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:5;
+  background:var(--negro);
+  color:var(--dorado);
+  border:none;
+  font-size:2rem;
+  border-radius:50%;
+  width:40px;
+  height:40px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  justify-content: center;
+  align-items: center;
+  z-index: 20;
+}
+.modal-content {
+  background: var(--blanco);
+  padding: 20px;
+  border-radius: 12px;
+  max-width: 400px;
+  text-align: center;
+  position: relative;
+}
+.modal-content img {
+  width: 150px;
+  border-radius: 50%;
+  border: 4px solid var(--dorado);
+  margin-bottom: 15px;
+}
+.close-btn {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: var(--negro);
+}
+.marketing-banner-bottom {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 30px 0 0 0;
+  perspective: 600px;
+}
+.marketing-btn-bottom {
+  width: 100%;
+  max-width: 600px;
+  background: linear-gradient(90deg, var(--dorado) 60%, #fffbe6 100%);
+  color: var(--negro);
+  font-family: 'Bebas Neue', cursive, sans-serif;
+  font-size: 1.4rem;
+  border: none;
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+  cursor: pointer;
+  letter-spacing: 1px;
+  box-shadow: 0 8px 24px rgba(201,166,70,0.25), 0 2px 8px rgba(0,0,0,0.08);
+  transition: transform 0.3s, box-shadow 0.3s, background 0.2s;
+  transform-style: preserve-3d;
+  will-change: transform;
+  margin-bottom: 18px;
+}
+.marketing-btn-bottom:hover {
+  background: linear-gradient(90deg, #e6c76a 60%, #fffbe6 100%);
+  transform: scale(1.07) rotateY(8deg) rotateX(4deg);
+  box-shadow: 0 16px 32px rgba(201,166,70,0.35), 0 4px 16px rgba(0,0,0,0.12);
+}
+.payment-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  width: 100%;
+  max-width: 600px;
+}
+.payment-btn {
+  flex: 1;
+  background: linear-gradient(90deg, var(--dorado) 60%, #fffbe6 100%);
+  color: var(--negro);
+  font-family: 'Poppins', sans-serif;
+  font-size: 1rem;
+  border: none;
+  border-radius: 8px;
+  padding: 0.7rem 0.5rem;
+  cursor: pointer;
+  letter-spacing: 1px;
+  box-shadow: 0 2px 8px rgba(201,166,70,0.12);
+  transition: background 0.2s, transform 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+.payment-btn.paypal {
+  background: linear-gradient(90deg, #009cde 60%, #fffbe6 100%);
+  color: #fff;
+}
+.payment-btn.oxxo {
+  background: linear-gradient(90deg, #e60013 60%, #fffbe6 100%);
+  color: #fff;
+}
+.payment-btn.mercado {
+  background: linear-gradient(90deg, #009ee3 60%, #fffbe6 100%);
+  color: #fff;
+}
+.payment-btn.bank {
+  background: linear-gradient(90deg, var(--negro) 60%, #fffbe6 100%);
+  color: var(--dorado);
+}
+.payment-btn:hover {
+  background: linear-gradient(90deg, #e6c76a 60%, #fffbe6 100%);
+  transform: scale(1.07);
+}
+@media (max-width: 600px) {
+  .subtitle { font-size: 1.2rem; }
+  .marketing-btn, .marketing-btn-bottom { font-size: 1rem; padding: 0.5rem 0.5rem; }
+  .story, .story-img-wrapper { width: 60px; }
+  .story-img-wrapper, .story img { height: 60px; }
+  .story p { font-size: 0.7rem; width: 60px; }
+  .payment-buttons { flex-direction: column; gap: 10px; }
+  .payment-btn { font-size: 0.9rem; padding: 0.7rem 0.5rem; }
+}

@@ -1,0 +1,395 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Pirámide TOTY - 1-2-1-3-9-32 (Líneas luminosas)</title>
+<style>
+  :root{
+    --bg:#07070a;
+    --card-w:120px;
+    --card-h:180px;
+    --gold:#ffd100;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    background: radial-gradient(800px 400px at 10% 15%, rgba(255,200,50,0.04), transparent 10%),
+                radial-gradient(700px 350px at 95% 80%, rgba(255,140,0,0.03), transparent 10%),
+                var(--bg);
+    color:var(--gold);
+    font-family:Inter, Arial, sans-serif;
+    overflow-x:hidden;
+  }
+
+  /* Contenedor de la pirámide */
+  .piramide-wrap{
+    position:relative;
+    padding:48px 20px 120px;
+    display:flex;
+    justify-content:center;
+  }
+  .piramide{
+    width:1200px; max-width:96vw;
+    display:flex;
+    flex-direction:column;
+    gap:36px;
+    align-items:center;
+    position:relative;
+    z-index:2;
+  }
+
+  .nivel{
+    display:flex;
+    gap:20px;
+    justify-content:center;
+    width:100%;
+    flex-wrap:wrap;
+  }
+
+  .card{
+    width:var(--card-w);
+    height:var(--card-h);
+    background:linear-gradient(180deg,#07143b 0%, #00112c 100%);
+    border-radius:16px;
+    border:3px solid rgba(255,209,79,0.12);
+    padding:10px;
+    text-align:center;
+    position:relative;
+    box-shadow:0 12px 30px rgba(0,0,0,.6), inset 0 0 30px rgba(255,255,255,.02);
+    transition:transform .18s ease, box-shadow .18s ease;
+    cursor:pointer;
+  }
+  .card:hover{ transform: translateY(-6px) scale(1.02); box-shadow:0 18px 40px rgba(0,0,0,.7); }
+
+  .rating{ position:absolute; left:8px; top:8px; font-weight:700; font-size:1rem; text-shadow:0 0 8px rgba(0,0,0,.7);}
+  .avatar{ width:64px; height:64px; border-radius:50%; margin:34px auto 8px; border:3px solid var(--gold); background:url("https://i.imgur.com/Z4K6Z0s.png") center/cover no-repeat; box-shadow:0 0 10px rgba(255,215,0,.25);}
+  .name{ font-weight:700; font-size:.85rem; text-transform:uppercase; text-shadow:0 0 6px rgba(0,0,0,.7); }
+
+  /* SVG de conexiones — ocupa todo el viewport del contenedor */
+  svg#links{
+    position:absolute; inset:0; width:100%; height:100%;
+    z-index:1; pointer-events:none; overflow:visible;
+  }
+
+  /* Estilo base para paths (líneas) */
+  .conn{
+    fill:none;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    stroke-width:3.5;
+    opacity:0.9;
+    filter: url(#glow);
+    transition:stroke-width .18s ease, filter .18s ease, opacity .2s ease;
+    stroke: url(#grad1);
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+  }
+  .conn.drawn{
+    animation: dashIn 700ms cubic-bezier(.2,.9,.3,1) forwards;
+  }
+  @keyframes dashIn { to{ stroke-dashoffset: 0 } }
+
+  /* When hovered (class toggled by JS) */
+  .conn.hot{
+    stroke-width:5.5;
+    opacity:1;
+    filter: url(#glow-strong);
+  }
+
+  /* Control visual para el brillo base que JS manipula */
+  .glow-control{ --intensity:1; }
+
+  /* Media */
+  @media(max-width:900px){
+    :root{ --card-w:100px; --card-h:150px; }
+    .piramide{ gap:24px }
+  }
+</style>
+</head>
+<body>
+  <div class="piramide-wrap">
+    <div class="piramide" id="piramide">
+      <!-- Niveles estáticos iniciales (se crearán dinámicamente también para facilitar manipulación) -->
+      <div class="nivel" data-level-index="0"></div> <!-- 1 -->
+      <div class="nivel" data-level-index="1"></div> <!-- 2 -->
+      <div class="nivel" data-level-index="2"></div> <!-- 1 -->
+      <div class="nivel" data-level-index="3"></div> <!-- 3 -->
+      <div class="nivel" data-level-index="4"></div> <!-- 9 -->
+      <div class="nivel" data-level-index="5"></div> <!-- 32 (base) -->
+    </div>
+
+    <!-- SVG para conexiones -->
+    <svg id="links" preserveAspectRatio="xMinYMin meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- gradiente fosforescente -->
+        <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#00f7ff" stop-opacity="1"/>
+          <stop offset="40%" stop-color="#7dff00" stop-opacity="1"/>
+          <stop offset="70%" stop-color="#fff100" stop-opacity="1"/>
+          <stop offset="100%" stop-color="#ff00ff" stop-opacity="1"/>
+        </linearGradient>
+
+        <!-- blur glow suave -->
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="6" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+
+        <!-- glow más fuerte para hover -->
+        <filter id="glow-strong" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="10" result="b"/>
+          <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 14 -6" result="cm"/>
+          <feMerge>
+            <feMergeNode in="cm"/><feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+    </svg>
+  </div>
+
+<script>
+/* ============================
+  Generación de cards por nivel
+   Niveles plan: [1,2,1,3,9,32]
+   Conexiones jerárquicas: cada padre conecta con un bloque de hijos (distribución lo más uniforme posible).
+   Las rutas SVG son curvas cubic bezier para lucir mejor.
+   JS controla pulso global y hover intensivo.
+   ============================ */
+
+const nivelesTarget = [1,2,1,3,9,32]; // estructura final (último nivel tiene 32 jugadores)
+const piramide = document.getElementById('piramide');
+const nivelesDOM = [...piramide.querySelectorAll('.nivel')]; // collection en DOM (6 niveles)
+
+/* Función utilitaria: crear una carta y devolver el elemento */
+function crearCard({rating=75, name="Jugador", idx, level}){
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.dataset.level = level;
+  el.dataset.index = idx;
+  el.innerHTML = `<div class="rating">${rating}</div>
+                  <div class="avatar"></div>
+                  <div class="name">${name}</div>`;
+  return el;
+}
+
+/* Poblar niveles */
+function poblarNiveles(){
+  for(let i=0;i<nivelesTarget.length;i++){
+    const targetCount = nivelesTarget[i];
+    const nivelEl = nivelesDOM[i];
+    nivelEl.innerHTML = '';
+    for(let j=0;j<targetCount;j++){
+      const rating = i===0 ? 99 : Math.floor(70 + Math.random()*25);
+      const name = (i===0) ? 'ICONO' :
+                   (i===1) ? `Coach ${j+1}` :
+                   (i===2) ? 'Capitán' :
+                   `J ${i}-${j+1}`;
+      const card = crearCard({rating, name, idx:j, level:i});
+      nivelEl.appendChild(card);
+    }
+  }
+}
+
+/* Lógica para calcular asignaciones: cada padre obtiene una porción de hijos (lo más pareja posible) */
+function asignarHijos(padreCount, hijoCount){
+  // devuelve array de arrays: por cada padre, indices de hijos asignados
+  const asign = [];
+  const base = Math.floor(hijoCount / padreCount);
+  let extra = hijoCount % padreCount;
+  let cur = 0;
+  for(let p=0;p<padreCount;p++){
+    let take = base + (extra>0 ? 1 : 0);
+    if(extra>0) extra--;
+    const slice = [];
+    for(let k=0;k<take;k++){
+      slice.push(cur++);
+    }
+    asign.push(slice);
+  }
+  // Si aún quedan hijos sin asignar (caso raro), los distribuye
+  while(cur < hijoCount){
+    asign[ (cur-1) % padreCount ].push(cur);
+    cur++;
+  }
+  return asign;
+}
+
+/* Dibuja conexiones jerárquicas entre nivel i (padres) y nivel i+1 (hijos) */
+const svg = document.getElementById('links');
+
+function clearConnections(){ svg.querySelectorAll('.conn').forEach(n=>n.remove()); }
+
+/* obtiene el centro inferior de un elemento (x,y en coordenadas SVG) */
+function centroInferiorRect(el){
+  const r = el.getBoundingClientRect();
+  // convert to svg coordinates relative to svg container
+  const svgRect = svg.getBoundingClientRect();
+  const x = r.left + r.width/2 - svgRect.left;
+  const y = r.bottom - svgRect.top;
+  return {x,y};
+}
+
+/* centro superior de hijo */
+function centroSuperiorRect(el){
+  const r = el.getBoundingClientRect();
+  const svgRect = svg.getBoundingClientRect();
+  const x = r.left + r.width/2 - svgRect.left;
+  const y = r.top - svgRect.top;
+  return {x,y};
+}
+
+/* crea una curva bezier (path d) entre punto A y B con control points */
+function bezierPath(x1,y1,x2,y2){
+  const dx = Math.abs(x2-x1);
+  const cy = Math.min(120, Math.max(60, dx * 0.25)); // control vertical
+  const cp1x = x1;
+  const cp1y = y1 + cy;
+  const cp2x = x2;
+  const cp2y = y2 - cy;
+  return `M ${x1} ${y1} C ${cp1x} ${cp1y} ${cp2x} ${cp2y} ${x2} ${y2}`;
+}
+
+/* crear path SVG, anadir efectos y listeners */
+function crearConexion(pathD, intensitySeed=0.5){
+  const p = document.createElementNS("http://www.w3.org/2000/svg","path");
+  p.setAttribute('d', pathD);
+  p.classList.add('conn');
+  // cada path tendrá un atributo seed para variar pulso
+  p.dataset.seed = intensitySeed;
+  svg.appendChild(p);
+  // animación draw
+  requestAnimationFrame(()=> p.classList.add('drawn'));
+  // hover interaction: al pasar por encima de la tarjeta se resalta (añadido por JS global)
+  return p;
+}
+
+/* función principal que recalcula y dibuja todas las conexiones (llamada en resize y al poblar) */
+function dibujarConexiones(){
+  clearConnections();
+  // para cada par de niveles (i -> i+1)
+  for(let i=0;i<nivelesDOM.length-1;i++){
+    const padres = [...nivelesDOM[i].children];
+    const hijos = [...nivelesDOM[i+1].children];
+    if(padres.length === 0 || hijos.length === 0) continue;
+    const asign = asignarHijos(padres.length, hijos.length);
+    // por cada padre crea líneas a sus hijos asignados
+    padres.forEach((padre, pIdx)=>{
+      const childsIdx = asign[pIdx] || [];
+      const from = centroInferiorRect(padre);
+      childsIdx.forEach((hIdx)=>{
+        const hijo = hijos[hIdx];
+        const to = centroSuperiorRect(hijo);
+        const d = bezierPath(from.x, from.y, to.x, to.y);
+        const seed = Math.random();
+        crearConexion(d, seed);
+      });
+    });
+  }
+  // después de crear rutas, enlazar hover interactions (resaltar líneas relacionadas)
+  bindHoverEffects();
+}
+
+/* Hover: al poner el cursor encima de una carta, destacamos sus líneas (padre->hijos y viceversa) */
+function bindHoverEffects(){
+  // primero limpiar
+  [...document.querySelectorAll('.card')].forEach(c=>{
+    c.removeEventListener('mouseenter', c._enter);
+    c.removeEventListener('mouseleave', c._leave);
+    // definir handlers
+    c._enter = function(){
+      const lvl = Number(this.dataset.level);
+      const idx = Number(this.dataset.index);
+      // resaltar líneas que comienzan o terminan en la tarjeta (aprox: buscando paths próximos por distancia)
+      highlightConnectionsForCard(this, true);
+    };
+    c._leave = function(){
+      highlightConnectionsForCard(this, false);
+    };
+    c.addEventListener('mouseenter', c._enter);
+    c.addEventListener('mouseleave', c._leave);
+  });
+}
+
+/* Resaltar conexiones relacionadas (busca paths cercanos a los puntos del elemento) */
+function highlightConnectionsForCard(card, on){
+  const rect = card.getBoundingClientRect();
+  const svgRect = svg.getBoundingClientRect();
+  const cx = rect.left + rect.width/2 - svgRect.left;
+  const cyTop = rect.top - svgRect.top;
+  const cyBottom = rect.bottom - svgRect.top;
+  // para cada path, calculamos la distancia aproximada al punto medio; si es cercana, toggle class
+  svg.querySelectorAll('.conn').forEach(p=>{
+    const path = p;
+    try{
+      const len = path.getTotalLength();
+      const mid = path.getPointAtLength(len*0.5);
+      const dx = mid.x - cx;
+      const dy = mid.y - ( (cyTop+cyBottom)/2 );
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if(dist < 140){ // umbral heurístico
+        if(on) path.classList.add('hot'); else path.classList.remove('hot');
+      }
+    }catch(e){}
+  });
+}
+
+/* Pulso/animación global de brillo: varia la opacidad y filtro en cada path según su seed */
+let t0 = performance.now();
+function pulseLoop(now){
+  const dt = (now - t0) / 1000;
+  t0 = now;
+  const paths = [...svg.querySelectorAll('.conn')];
+  paths.forEach(p=>{
+    const seed = Number(p.dataset.seed) || 0.5;
+    // calc factor oscilante (0.3 .. 1.1)
+    const f = 0.6 + 0.5 * Math.sin((now*0.002)*(1+seed*2) + seed*10);
+    // aplicar variaciones: stroke-opacity y filter blur via stroke-width tweak
+    p.style.opacity = (0.55 + 0.45*f).toString();
+    // micro-variación de stroke color via stroke-width or filter: handled by class name changes
+    // generar un temp gaussian by adjusting strokeWidth slightly
+    const base = 3.5;
+    p.style.strokeWidth = (base + f*2.2).toFixed(2);
+    // For stronger glow, adjust filter via attribute (switch to stronger filter if f>0.95)
+    if(f > 0.95) p.setAttribute('filter','url(#glow-strong)'); else p.setAttribute('filter','url(#glow)');
+  });
+  requestAnimationFrame(pulseLoop);
+}
+
+/* Manejo de resize y repintado (para recalcular posiciones) */
+let resizeTimer;
+function onResize(){
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(()=> {
+    dibujarConexiones();
+  }, 120);
+}
+window.addEventListener('resize', onResize);
+
+/* Inicialización */
+function init(){
+  poblarNiveles();
+  // breve espera para que el layout esté listo y podamos calcular rects
+  setTimeout(()=> {
+    dibujarConexiones();
+    requestAnimationFrame(pulseLoop);
+  }, 60);
+}
+init();
+
+/* Re-dibujar conexiones también al hacer scroll, por si el contenedor se mueve */
+window.addEventListener('scroll', ()=> {
+  // throttle básico
+  if(window._scrollTimeout) return;
+  window._scrollTimeout = setTimeout(()=>{ dibujarConexiones(); window._scrollTimeout = null; }, 80);
+});
+</script>
+
+</body>
+</html>
+
